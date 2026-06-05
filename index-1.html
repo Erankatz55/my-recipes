@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="theme-color" content="#f9e8e0"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="מתכונים"/>
+  <title>המתכונים שלי</title>
+  <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22%D7%94%D7%9E%D7%AA%D7%9B%D7%95%D7%A0%D7%99%D7%9D%20%D7%A9%D7%9C%D7%99%20%F0%9F%8C%B8%22%2C%22short_name%22%3A%22%D7%9E%D7%AA%D7%9B%D7%95%D7%A0%D7%99%D7%9D%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdf6f2%22%2C%22theme_color%22%3A%22%23e8927c%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22he%22%7D"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#fdf6f2; --bg2:#fef9f6; --surface:#fff; --surface2:#fdf0ea;
+      --border:#f0ddd5; --border2:#e8cfc5;
+      --text:#3d2b24; --text2:#9e7b72; --text3:#c4a89f;
+      --rose:#e8927c; --rose2:#d4735a; --peach:#f5b8a0; --peach-lt:#fef0ea;
+      --cream:#fdf6ee; --lavender:#c8b8d8; --danger:#e07070;
+      --radius:18px; --radius-sm:12px;
+      --shadow:0 2px 20px rgba(180,100,80,.08);
+      --shadow-md:0 8px 40px rgba(180,100,80,.14);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto}
+
+    /* HEADER */
+    .app-header{background:linear-gradient(135deg,#fff5f0,#fdeee8);border-bottom:1px solid var(--border);padding:20px 20px 16px;position:sticky;top:0;z-index:100}
+    .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .app-title{font-size:22px;font-weight:700}
+    .app-title span{color:var(--rose)}
+    .header-actions{display:flex;gap:8px}
+    .icon-btn{background:var(--surface);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transition:transform .15s}
+    .icon-btn:active{transform:scale(.9)}
+    .add-btn{background:linear-gradient(135deg,var(--rose),var(--peach));color:#fff;border:none;border-radius:50px;padding:10px 20px;font-family:'Heebo',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(232,146,124,.35);transition:transform .15s}
+    .add-btn:active{transform:scale(.96)}
+    .search-wrap{position:relative}
+    .search-input{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:50px;padding:10px 16px 10px 40px;font-family:'Heebo',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s}
+    .search-input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,146,124,.12)}
+    .search-input::placeholder{color:var(--text3)}
+    .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+
+    /* FILTERS */
+    .filter-row{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .filter-row::-webkit-scrollbar{display:none}
+    .chip{flex-shrink:0;background:var(--surface);border:1.5px solid var(--border);border-radius:50px;padding:6px 14px;font-family:'Heebo',sans-serif;font-size:13px;color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap}
+    .chip.active{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(232,146,124,.3)}
+
+    /* LIST */
+    .recipes-container{padding:8px 16px 100px}
+    .count-badge{font-size:12px;color:var(--text3);padding:0 20px 4px}
+    .empty-state{text-align:center;padding:60px 30px}
+    .empty-icon{font-size:58px;margin-bottom:16px;opacity:.5}
+    .empty-title{font-size:18px;font-weight:600;margin-bottom:8px}
+    .empty-sub{font-size:14px;line-height:1.7;color:var(--text2)}
+    .recipe-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}
+    .recipe-card:active{transform:scale(.985)}
+    .card-accent{height:4px;background:linear-gradient(90deg,var(--rose),var(--peach),var(--lavender))}
+    .card-body{padding:14px 16px 16px}
+    .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}
+    .card-title{font-size:16px;font-weight:600;line-height:1.4;flex:1}
+    .card-cat{flex-shrink:0;background:var(--peach-lt);color:var(--rose2);border-radius:50px;padding:3px 10px;font-size:11px;font-weight:600;border:1px solid var(--border)}
+    .card-preview{font-size:13px;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+    .card-date{font-size:11px;color:var(--text3)}
+    .card-nuts{display:flex;gap:8px}
+    .nut-pill{font-size:11px;background:var(--cream);color:var(--text2);padding:2px 8px;border-radius:50px;border:1px solid var(--border)}
+    .nut-pill strong{color:var(--rose2)}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(61,43,36,.35);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(2px)}
+    .modal-overlay.open{opacity:1;pointer-events:all}
+    .modal{background:var(--surface);border-radius:26px 26px 0 0;width:100%;max-height:95vh;overflow-y:auto;transform:translateY(100%);transition:transform .32s cubic-bezier(.32,.72,0,1);padding-bottom:env(safe-area-inset-bottom,24px)}
+    .modal-overlay.open .modal{transform:translateY(0)}
+    .modal-handle{width:36px;height:4px;background:var(--border2);border-radius:4px;margin:14px auto 0}
+    .modal-header{padding:16px 20px 4px;display:flex;align-items:center;justify-content:space-between}
+    .modal-title{font-size:19px;font-weight:700}
+    .modal-close{background:var(--surface2);border:none;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+    .modal-body{padding:16px 20px 20px}
+
+    /* UPLOAD ZONE */
+    .upload-zone{background:linear-gradient(135deg,#fff5f0,#fdf0f8);border:2px dashed var(--border2);border-radius:var(--radius);padding:28px 20px;text-align:center;cursor:pointer;margin-bottom:16px;position:relative;transition:border-color .2s}
+    .upload-zone:hover{border-color:var(--rose)}
+    .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .upload-icon{font-size:40px;margin-bottom:10px}
+    .upload-title{font-size:15px;font-weight:700;color:var(--rose2);margin-bottom:4px}
+    .upload-sub{font-size:12px;color:var(--text2);line-height:1.5}
+    .upload-sources{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .source-badge{font-size:11px;padding:3px 10px;border-radius:50px;border:1px solid var(--border);color:var(--text2);background:#fff}
+    .img-preview-wrap{position:relative;margin-bottom:12px}
+    .img-preview{width:100%;max-height:220px;object-fit:cover;border-radius:var(--radius-sm);display:block}
+    .img-remove{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);border:none;border-radius:50%;width:30px;height:30px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+    .parse-btn{background:linear-gradient(135deg,var(--rose),var(--peach));color:#fff;border:none;border-radius:50px;padding:13px 20px;width:100%;margin-bottom:16px;font-family:'Heebo',sans-serif;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(232,146,124,.35);transition:transform .15s}
+    .parse-btn:active{transform:scale(.97)}
+    .parse-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+    /* FORM */
+    .divider{height:1px;background:var(--border);margin:4px 0 16px}
+    .section-or{text-align:center;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px}
+    .form-group{margin-bottom:14px}
+    .form-label{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;display:block;letter-spacing:.3px}
+    .form-input,.form-textarea{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-family:'Heebo',sans-serif;font-size:15px;color:var(--text);outline:none;resize:none;transition:border-color .2s,box-shadow .2s}
+    .form-input:focus,.form-textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,146,124,.12);background:#fff}
+    .form-textarea{min-height:120px;line-height:1.7}
+
+    /* COMBOBOX */
+    .combo-wrap{position:relative}
+    .combo-input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-family:'Heebo',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s}
+    .combo-input:focus{border-color:var(--rose);background:#fff}
+    .combo-dropdown{position:absolute;top:calc(100% + 4px);right:0;left:0;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-md);z-index:400;max-height:180px;overflow-y:auto;display:none}
+    .combo-dropdown.open{display:block}
+    .combo-option{padding:11px 14px;font-size:14px;cursor:pointer;transition:background .15s}
+    .combo-option:hover{background:var(--peach-lt)}
+    .combo-option.new-cat{color:var(--rose);font-weight:600}
+
+    /* INGREDIENTS */
+    .ingredient-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+    .ingredient-row{display:flex;gap:6px;align-items:center}
+    .ing-name{flex:2.5}.ing-amount{flex:1}.ing-unit{flex:1.2}
+    .ing-del{background:none;border:none;font-size:17px;color:var(--text3);cursor:pointer;padding:4px;flex-shrink:0;transition:color .2s}
+    .ing-del:active{color:var(--danger)}
+    .add-ing-btn{background:none;border:1.5px dashed var(--border2);border-radius:var(--radius-sm);padding:9px;width:100%;font-family:'Heebo',sans-serif;font-size:13px;color:var(--text2);cursor:pointer}
+
+    /* NUTRITION */
+    .nutrition-box{background:linear-gradient(135deg,#fff5f0,#fdf5ff);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-top:10px}
+    .nutrition-box h4{font-size:11px;font-weight:700;color:var(--rose2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+    .nut-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+    .nut-item{background:#fff;border-radius:10px;padding:9px 11px;border:1px solid var(--border)}
+    .nut-item .lbl{font-size:11px;color:var(--text2);margin-bottom:2px}
+    .nut-item .val{font-size:16px;font-weight:700;color:var(--text)}
+    .nut-cal{grid-column:1/-1;text-align:center;background:linear-gradient(135deg,var(--peach-lt),#fdf5ff)}
+    .nut-cal .val{font-size:22px;color:var(--rose)}
+    .nut-warn{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5}
+
+    /* BUTTONS */
+    .btn-primary{background:linear-gradient(135deg,var(--rose),var(--peach));color:#fff;border:none;border-radius:50px;padding:15px;width:100%;font-family:'Heebo',sans-serif;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;box-shadow:0 4px 16px rgba(232,146,124,.35);transition:transform .15s}
+    .btn-primary:active{transform:scale(.97)}
+    .btn-secondary{background:var(--surface2);border:1.5px solid var(--border);color:var(--text2);border-radius:50px;padding:12px;width:100%;font-family:'Heebo',sans-serif;font-size:14px;cursor:pointer;margin-top:8px}
+    .btn-danger{background:none;border:1.5px solid #f0c0c0;color:var(--danger);border-radius:50px;padding:12px;width:100%;font-family:'Heebo',sans-serif;font-size:14px;cursor:pointer;margin-top:8px}
+    .btn-nut{background:var(--surface2);border:1.5px solid var(--border);color:var(--text2);border-radius:50px;padding:11px;width:100%;font-family:'Heebo',sans-serif;font-size:13px;cursor:pointer;margin-top:4px}
+
+    /* LINK INPUT */
+    .link-wrap{position:relative}
+    .link-input{padding-right:44px!important}
+    .link-open{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;color:var(--text3)}
+
+    /* DETAIL */
+    .detail-cat{display:inline-block;background:var(--peach-lt);color:var(--rose2);border-radius:50px;padding:4px 14px;font-size:13px;font-weight:600;border:1px solid var(--border);margin-bottom:12px}
+    .detail-link{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;text-decoration:none;color:var(--rose2);font-size:13px;font-weight:500}
+    .detail-link:active{background:var(--peach-lt)}
+    .detail-source{font-size:12px;color:var(--text3);margin-bottom:14px;margin-top:-10px}
+    .detail-section{margin-bottom:20px}
+    .detail-section h3{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+    .detail-text{font-size:15px;line-height:1.85;color:var(--text);white-space:pre-wrap}
+    .ing-table{width:100%;border-collapse:collapse;font-size:14px}
+    .ing-table tr:last-child td{border-bottom:none}
+    .ing-table td{padding:8px 0;border-bottom:1px solid var(--border)}
+    .ing-table td:last-child{color:var(--text2);text-align:left}
+
+    /* SETTINGS */
+    .settings-section{margin-bottom:20px}
+    .settings-section h3{font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.4px;text-transform:uppercase;margin-bottom:10px}
+    .api-key-wrap{position:relative}
+    .api-key-input{padding-left:44px!important}
+    .api-toggle{position:absolute;left:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;color:var(--text2)}
+    .setting-note{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.6}
+    .setting-note a{color:var(--rose);text-decoration:none}
+    .setting-steps{margin-top:4px;padding-right:16px}
+    .setting-steps li{font-size:12px;color:var(--text3);margin-bottom:4px;line-height:1.5}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:11px 22px;border-radius:50px;font-size:14px;z-index:999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow-md)}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-left:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top">
+    <div class="app-title">המתכונים <span>שלי</span> 🌸</div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+      <button class="add-btn" onclick="openAddModal()">+ הוספה</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="searchInput" placeholder="חפשי מתכון, רכיב, קטגוריה..." oninput="renderList()"/>
+  </div>
+</div>
+
+<div class="filter-row" id="filterRow"></div>
+<div class="count-badge" id="countBadge"></div>
+<div class="recipes-container" id="recipeList"></div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">מתכון חדש ✨</div>
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="uploadSection">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" accept="image/*" id="imageInput" onchange="onImageSelected(event)"/>
+          <div class="upload-icon">📸</div>
+          <div class="upload-title">העלי צילום מסך של המתכון</div>
+          <div class="upload-sub">מאינסטגרם, יוטיוב, פייסבוק או כל מקום אחר</div>
+          <div class="upload-sources">
+            <span class="source-badge">📷 אינסטגרם</span>
+            <span class="source-badge">▶️ יוטיוב</span>
+            <span class="source-badge">👤 פייסבוק</span>
+            <span class="source-badge">🌐 כל אתר</span>
+          </div>
+        </div>
+        <div id="previewSection" style="display:none">
+          <div class="img-preview-wrap">
+            <img id="imgPreview" class="img-preview"/>
+            <button class="img-remove" onclick="removeImage()">✕</button>
+          </div>
+          <button class="parse-btn" id="parseBtn" onclick="parseWithGemini()">✨ שלפי מתכון אוטומטית</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-or">או מלאי ידנית 👇</div>
+
+      <div class="form-group">
+        <label class="form-label">שם המתכון *</label>
+        <input class="form-input" id="recipeName" placeholder="לדוג׳: עוגת שוקולד של אמא"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">קטגוריה</label>
+        <div class="combo-wrap">
+          <input class="combo-input" id="catInput" placeholder="בחרי או כתבי קטגוריה..." autocomplete="off" oninput="filterCombo()" onfocus="openCombo()"/>
+          <div class="combo-dropdown" id="comboDropdown"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">קישור מקורי (אינסטגרם / יוטיוב / פייסבוק...)</label>
+        <div class="link-wrap">
+          <input class="form-input link-input" id="recipeLink" type="url" placeholder="https://..."/>
+          <button class="link-open" onclick="openLink()" title="פתחי קישור">🔗</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">רכיבים</label>
+        <div class="ingredient-list" id="ingredientList"></div>
+        <button class="add-ing-btn" onclick="addIngRow()">+ הוסיפי רכיב</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">הוראות הכנה</label>
+        <textarea class="form-textarea" id="recipeInstructions" placeholder="שלבי הכנה..."></textarea>
+      </div>
+      <button class="btn-nut" onclick="calcNutrition()">⚡ חשבי ערכים תזונתיים</button>
+      <div id="nutritionResult"></div>
+      <div style="margin-top:18px">
+        <button class="btn-primary" onclick="saveRecipe()">💾 שמירה</button>
+        <button class="btn-danger" id="deleteBtn" style="display:none" onclick="deleteRecipe()">🗑 מחיקת מתכון</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="detailTitle" style="font-size:17px;flex:1;padding-left:8px"></div>
+      <button class="modal-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">הגדרות ⚙️</div>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <h3>🤖 Gemini API Key</h3>
+        <div class="api-key-wrap">
+          <input class="form-input api-key-input" id="apiKeyInput" type="password" placeholder="הדביקי את ה-API Key כאן..."/>
+          <button class="api-toggle" id="apiToggleBtn" onclick="toggleApiVis()">👁</button>
+        </div>
+        <div class="setting-note">
+          <strong>איך מוציאים API Key חינמי:</strong>
+          <ol class="setting-steps">
+            <li>כנסי ל־<a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a></li>
+            <li>התחברי עם חשבון Google</li>
+            <li>לחצי "Create API Key"</li>
+            <li>העתיקי והדביקי כאן</li>
+          </ol>
+          ה-Key נשמר על המכשיר שלך בלבד 🔒
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">שמירת הגדרות</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DB = {
+  get recipes()    { return JSON.parse(localStorage.getItem('recipes')||'[]'); },
+  set recipes(v)   { localStorage.setItem('recipes',JSON.stringify(v)); },
+  get categories() { return JSON.parse(localStorage.getItem('categories')||'[]'); },
+  set categories(v){ localStorage.setItem('categories',JSON.stringify(v)); },
+  get apiKey()     { return localStorage.getItem('geminiKey')||''; },
+  set apiKey(v)    { localStorage.setItem('geminiKey',v); },
+};
+
+let currentEditId=null, currentNutrition=null, selectedCat='all', currentImageB64=null;
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderList(); renderFilters();
+  document.addEventListener('click',e=>{ if(!e.target.closest('.combo-wrap')) closeCombo(); });
+});
+
+/* ── RENDER ── */
+function renderList(){
+  const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();
+  let list=DB.recipes.slice().reverse();
+  if(selectedCat!=='all') list=list.filter(r=>r.category===selectedCat);
+  if(q) list=list.filter(r=>
+    (r.name||'').toLowerCase().includes(q)||
+    (r.instructions||'').toLowerCase().includes(q)||
+    (r.category||'').toLowerCase().includes(q)||
+    (r.ingredients||[]).some(i=>(i.name||'').toLowerCase().includes(q))
+  );
+  const total=DB.recipes.length;
+  document.getElementById('countBadge').textContent=total?`${total} מתכונים שמורים`:'';
+  const el=document.getElementById('recipeList');
+  if(!list.length){
+    el.innerHTML=`<div class="empty-state">
+      <div class="empty-icon">${total===0?'🍰':'🔍'}</div>
+      <div class="empty-title">${total===0?'אין עדיין מתכונים':'לא נמצאו תוצאות'}</div>
+      <div class="empty-sub">${total===0?'לחצי + הוספה, צלמי מסך של מתכון<br>מאינסטגרם / יוטיוב / פייסבוק,<br>ו-Gemini תסדר הכל 🌸':'נסי מילות חיפוש אחרות'}</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML=list.map(r=>{
+    const preview=(r.instructions||'').slice(0,85);
+    const date=new Date(r.createdAt).toLocaleDateString('he-IL',{day:'numeric',month:'short'});
+    const nuts=r.nutrition?`<div class="card-nuts">
+      <span class="nut-pill"><strong>${Math.round(r.nutrition.calories)}</strong> קל׳</span>
+      <span class="nut-pill"><strong>${Math.round(r.nutrition.protein)}g</strong> חלבון</span>
+    </div>`:'';
+    return `<div class="recipe-card" onclick="openDetail('${r.id}')">
+      <div class="card-accent"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">${esc(r.name)}</div>
+          ${r.category?`<div class="card-cat">${esc(r.category)}</div>`:''}
+        </div>
+        ${preview?`<div class="card-preview">${esc(preview)}</div>`:''}
+        <div class="card-footer">
+          <div class="card-date">${date}${r.source?' · '+esc(r.source):''}</div>
+          ${nuts}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFilters(){
+  const cats=DB.categories;
+  const row=document.getElementById('filterRow');
+  row.innerHTML=`<div class="chip ${selectedCat==='all'?'active':''}" onclick="selCat('all',this)">הכל 🌸</div>`;
+  cats.forEach(c=>{ row.innerHTML+=`<div class="chip ${selectedCat===c?'active':''}" onclick="selCat('${ea(c)}',this)">${esc(c)}</div>`; });
+}
+
+function selCat(cat,el){
+  selectedCat=cat;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); renderList();
+}
+
+/* ── IMAGE ── */
+function onImageSelected(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const dataUrl=ev.target.result;
+    currentImageB64=dataUrl.split(',')[1];
+    document.getElementById('imgPreview').src=dataUrl;
+    document.getElementById('uploadZone').style.display='none';
+    document.getElementById('previewSection').style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage(){
+  currentImageB64=null;
+  document.getElementById('imageInput').value='';
+  document.getElementById('uploadZone').style.display='block';
+  document.getElementById('previewSection').style.display='none';
+}
+
+/* ── GEMINI IMAGE PARSE ── */
+async function parseWithGemini(){
+  if(!currentImageB64){ showToast('אנא העלי תמונה קודם'); return; }
+  const key=DB.apiKey;
+  if(!key){ showToast('חסר API Key — פתחי הגדרות ⚙️'); openSettings(); return; }
+
+  const btn=document.getElementById('parseBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> קוראת את המתכון...';
+
+  try{
+    const prompt=`זוהי תמונה של מתכון (צילום מסך מאינסטגרם/יוטיוב/פייסבוק/אתר).
+שלפי את המתכון המלא. החזירי JSON בלבד, ללא טקסט נוסף:
+{"name":"שם המתכון","category":"קטגוריה (עוגות/סלטים/מרקים/פסטה/שתייה/חטיפים/ארוחות בוקר)","source":"שם המקור","ingredients":[{"name":"רכיב","amount":מספר,"unit":"יחידה"}],"instructions":"הוראות הכנה מלאות"}`;
+
+    const res=await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
+      { method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ contents:[{ parts:[
+          {text:prompt},
+          {inline_data:{mime_type:'image/jpeg',data:currentImageB64}}
+        ]}]})
+      }
+    );
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    let raw=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    raw=raw.replace(/```json|```/g,'').trim();
+    const recipe=JSON.parse(raw);
+
+    if(recipe.name)         document.getElementById('recipeName').value=recipe.name;
+    if(recipe.category)     document.getElementById('catInput').value=recipe.category;
+    if(recipe.instructions) document.getElementById('recipeInstructions').value=recipe.instructions;
+    document.getElementById('ingredientList').innerHTML='';
+    (recipe.ingredients||[]).forEach(i=>addIngRow(i));
+    if(recipe.category){
+      const cats=DB.categories;
+      if(!cats.includes(recipe.category)){ cats.push(recipe.category); DB.categories=cats; }
+    }
+    window._parsedSource=recipe.source||'';
+    showToast('המתכון נשלף בהצלחה ✨');
+  } catch(e){
+    console.error(e);
+    showToast('שגיאה — בדקי API Key או נסי שנית');
+  }
+  btn.disabled=false;
+  btn.textContent='✨ שלפי מתכון אוטומטית';
+}
+
+/* ── NUTRITION ── */
+async function calcNutrition(){
+  const ings=getIngs();
+  if(!ings.length){ showToast('הכניסי לפחות רכיב אחד'); return; }
+  const btn=document.querySelector('.btn-nut');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> מחפשת נתונים...';
+  const t={calories:0,protein:0,fat:0,carbs:0,fiber:0}; const nf=[];
+  for(const ing of ings){
+    try{
+      const res=await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(ing.name)}&search_simple=1&action=process&json=1&page_size=1&fields=nutriments`);
+      const data=await res.json();
+      const n=data.products?.[0]?.nutriments;
+      if(n&&ing.amount){ const f=ing.amount/100;
+        t.calories+=(n['energy-kcal_100g']||0)*f; t.protein+=(n['proteins_100g']||0)*f;
+        t.fat+=(n['fat_100g']||0)*f; t.carbs+=(n['carbohydrates_100g']||0)*f; t.fiber+=(n['fiber_100g']||0)*f;
+      } else nf.push(ing.name);
+    } catch{ nf.push(ing.name); }
+  }
+  currentNutrition=t;
+  showNutBox(t,nf);
+  btn.disabled=false; btn.textContent='⚡ עדכני ערכים תזונתיים';
+}
+
+function showNutBox(t,nf=[]){
+  const warn=nf.length?`<div class="nut-warn">⚠️ לא נמצא: ${nf.join(', ')}</div>`:'';
+  document.getElementById('nutritionResult').innerHTML=`
+    <div class="nutrition-box"><h4>ערכים תזונתיים — סה״כ</h4>
+      <div class="nut-grid">
+        <div class="nut-item nut-cal"><div class="lbl">קלוריות</div><div class="val">${Math.round(t.calories)} קל׳</div></div>
+        <div class="nut-item"><div class="lbl">חלבון</div><div class="val">${Math.round(t.protein)}g</div></div>
+        <div class="nut-item"><div class="lbl">שומן</div><div class="val">${Math.round(t.fat)}g</div></div>
+        <div class="nut-item"><div class="lbl">פחמימות</div><div class="val">${Math.round(t.carbs)}g</div></div>
+        <div class="nut-item"><div class="lbl">סיבים</div><div class="val">${Math.round(t.fiber)}g</div></div>
+      </div>${warn}</div>`;
+}
+
+/* ── MODAL ── */
+function openAddModal(editId){
+  currentEditId=editId||null; currentNutrition=null; currentImageB64=null; window._parsedSource='';
+  document.getElementById('nutritionResult').innerHTML='';
+  document.getElementById('ingredientList').innerHTML='';
+  document.getElementById('imageInput').value='';
+  document.getElementById('uploadZone').style.display='block';
+  document.getElementById('previewSection').style.display='none';
+  document.getElementById('modalTitle').textContent=editId?'עריכת מתכון ✏️':'מתכון חדש ✨';
+  document.getElementById('uploadSection').style.display=editId?'none':'block';
+  if(editId){
+    const r=DB.recipes.find(x=>x.id===editId);
+    if(r){
+      document.getElementById('recipeName').value=r.name||'';
+      document.getElementById('catInput').value=r.category||'';
+      document.getElementById('recipeInstructions').value=r.instructions||'';
+      document.getElementById('recipeLink').value=r.link||'';
+      (r.ingredients||[]).forEach(i=>addIngRow(i));
+      if(r.nutrition){ currentNutrition=r.nutrition; showNutBox(r.nutrition); }
+    }
+    document.getElementById('deleteBtn').style.display='block';
+  } else {
+    document.getElementById('recipeName').value='';
+    document.getElementById('catInput').value='';
+    document.getElementById('recipeInstructions').value='';
+    document.getElementById('recipeLink').value='';
+    addIngRow();
+    document.getElementById('deleteBtn').style.display='none';
+  }
+  document.getElementById('addModal').classList.add('open');
+}
+
+function closeAddModal(){ document.getElementById('addModal').classList.remove('open'); currentEditId=null; }
+
+/* ── INGREDIENTS ── */
+function addIngRow(data){
+  const row=document.createElement('div'); row.className='ingredient-row';
+  row.innerHTML=`<input class="form-input ing-name" placeholder="רכיב" value="${ea(data?.name||'')}"/>
+    <input class="form-input ing-amount" type="number" placeholder="כמות" value="${ea(data?.amount||'')}" min="0"/>
+    <input class="form-input ing-unit" placeholder="גרם..." value="${ea(data?.unit||'')}"/>
+    <button class="ing-del" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('ingredientList').appendChild(row);
+}
+
+function getIngs(){
+  return Array.from(document.querySelectorAll('.ingredient-row')).map(r=>({
+    name:r.querySelector('.ing-name').value.trim(),
+    amount:parseFloat(r.querySelector('.ing-amount').value)||0,
+    unit:r.querySelector('.ing-unit').value.trim(),
+  })).filter(i=>i.name);
+}
+
+/* ── SAVE / DELETE ── */
+function saveRecipe(){
+  const name=document.getElementById('recipeName').value.trim();
+  if(!name){ showToast('חסר שם מתכון'); return; }
+  const cat=document.getElementById('catInput').value.trim();
+  const inst=document.getElementById('recipeInstructions').value.trim();
+  const link=document.getElementById('recipeLink').value.trim();
+  const ings=getIngs();
+  if(cat){ const cats=DB.categories; if(!cats.includes(cat)){ cats.push(cat); DB.categories=cats; } }
+  let recipes=DB.recipes;
+  if(currentEditId){
+    recipes=recipes.map(r=>r.id===currentEditId?{...r,name,category:cat,instructions:inst,ingredients:ings,nutrition:currentNutrition,link,updatedAt:Date.now()}:r);
+  } else {
+    recipes.push({id:uid(),name,category:cat,instructions:inst,ingredients:ings,nutrition:currentNutrition,source:window._parsedSource||'',link,createdAt:Date.now()});
+  }
+  DB.recipes=recipes; closeAddModal(); renderList(); renderFilters();
+  showToast(currentEditId?'עודכן ✓':'נשמר ✓ 🌸'); currentEditId=null;
+}
+
+function deleteRecipe(){
+  if(!confirm('למחוק את המתכון?')) return;
+  DB.recipes=DB.recipes.filter(r=>r.id!==currentEditId);
+  closeAddModal(); closeDetail(); renderList(); renderFilters(); showToast('המתכון נמחק');
+}
+
+/* ── DETAIL ── */
+function openDetail(id){
+  const r=DB.recipes.find(x=>x.id===id); if(!r) return;
+  document.getElementById('detailTitle').textContent=r.name;
+  const linkHtml=r.link?`<a class="detail-link" href="${esc(r.link)}" target="_blank">🔗 פתחי מתכון מקורי${r.source?' ('+esc(r.source)+')':''} ↗</a>`:'';
+  const sourceHtml=(!r.link&&r.source)?`<div class="detail-source">מקור: ${esc(r.source)}</div>`:'';
+  const ings=(r.ingredients||[]).length?`<div class="detail-section"><h3>🛒 רכיבים</h3><table class="ing-table">
+    ${r.ingredients.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.amount||''} ${esc(i.unit)}</td></tr>`).join('')}
+    </table></div>`:'';
+  const nut=r.nutrition?`<div class="detail-section"><h3>⚡ ערכים תזונתיים</h3><div class="nut-grid">
+    <div class="nut-item nut-cal"><div class="lbl">קלוריות</div><div class="val">${Math.round(r.nutrition.calories)} קל׳</div></div>
+    <div class="nut-item"><div class="lbl">חלבון</div><div class="val">${Math.round(r.nutrition.protein)}g</div></div>
+    <div class="nut-item"><div class="lbl">שומן</div><div class="val">${Math.round(r.nutrition.fat)}g</div></div>
+    <div class="nut-item"><div class="lbl">פחמימות</div><div class="val">${Math.round(r.nutrition.carbs)}g</div></div>
+    <div class="nut-item"><div class="lbl">סיבים</div><div class="val">${Math.round(r.nutrition.fiber)}g</div></div>
+    </div></div>`:'';
+  const inst=r.instructions?`<div class="detail-section"><h3>📝 הוראות הכנה</h3><div class="detail-text">${esc(r.instructions)}</div></div>`:'';
+  document.getElementById('detailBody').innerHTML=`
+    ${r.category?`<div class="detail-cat">${esc(r.category)}</div>`:''}
+    ${sourceHtml}${linkHtml}
+    ${ings}${nut}${inst}
+    <button class="btn-primary" style="margin-top:0" onclick="closeDetail();openAddModal('${r.id}')">✏️ עריכת מתכון</button>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetail(){ document.getElementById('detailModal').classList.remove('open'); }
+
+function openLink(){
+  const link=document.getElementById('recipeLink').value.trim();
+  if(link) window.open(link,'_blank'); else showToast('הכניסי קישור קודם');
+}
+
+/* ── SETTINGS ── */
+function openSettings(){ document.getElementById('apiKeyInput').value=DB.apiKey; document.getElementById('settingsModal').classList.add('open'); }
+function closeSettings(){ document.getElementById('settingsModal').classList.remove('open'); }
+function saveSettings(){ DB.apiKey=document.getElementById('apiKeyInput').value.trim(); closeSettings(); showToast('הגדרות נשמרו ✓'); }
+function toggleApiVis(){
+  const inp=document.getElementById('apiKeyInput'),btn=document.getElementById('apiToggleBtn');
+  inp.type=inp.type==='password'?'text':'password'; btn.textContent=inp.type==='password'?'👁':'🙈';
+}
+
+/* ── COMBOBOX ── */
+function openCombo(){ filterCombo(); document.getElementById('comboDropdown').classList.add('open'); }
+function closeCombo(){ document.getElementById('comboDropdown').classList.remove('open'); }
+function filterCombo(){
+  const val=document.getElementById('catInput').value.trim().toLowerCase();
+  const cats=DB.categories;
+  const filtered=val?cats.filter(c=>c.toLowerCase().includes(val)):cats;
+  const dd=document.getElementById('comboDropdown');
+  const raw=document.getElementById('catInput').value.trim();
+  let html=filtered.map(c=>`<div class="combo-option" onclick="pickCat('${ea(c)}')">${esc(c)}</div>`).join('');
+  const isNew=raw&&!cats.map(c=>c.toLowerCase()).includes(raw.toLowerCase());
+  if(isNew) html+=`<div class="combo-option new-cat" onclick="pickCat('${ea(raw)}')">+ הוסיפי "${esc(raw)}"</div>`;
+  if(!html) html=`<div class="combo-option" style="color:var(--text3);cursor:default">כתבי שם קטגוריה חדשה</div>`;
+  dd.innerHTML=html; dd.classList.add('open');
+}
+function pickCat(v){ document.getElementById('catInput').value=v; closeCombo(); }
+
+/* ── UTILS ── */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function ea(s){ return String(s||'').replace(/'/g,"\\'"); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+</script>
+</body>
+</html>

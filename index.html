@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
-  <meta name="theme-color" content="#f9e8e0"/>
+  <meta name="theme-color" content="#e8927c"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="מתכונים"/>
   <title>המתכונים שלי</title>
-  <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22%D7%94%D7%9E%D7%AA%D7%9B%D7%95%D7%A0%D7%99%D7%9D%20%D7%A9%D7%9C%D7%99%20%F0%9F%8C%B8%22%2C%22short_name%22%3A%22%D7%9E%D7%AA%D7%9B%D7%95%D7%A0%D7%99%D7%9D%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdf6f2%22%2C%22theme_color%22%3A%22%23e8927c%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22he%22%7D"/>
+  <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22%D7%94%D7%9E%D7%AA%D7%9B%D7%95%D7%A0%D7%99%D7%9D%20%D7%A9%D7%9C%D7%99%22%2C%22short_name%22%3A%22%D7%9E%D7%AA%D7%9B%D7%95%D7%A0%D7%99%D7%9D%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdf6f2%22%2C%22theme_color%22%3A%22%23e8927c%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22he%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%3E%3Crect%20width%3D'512'%20height%3D'512'%20rx%3D'100'%20fill%3D'%23e8927c'%2F%3E%3Ccircle%20cx%3D'256'%20cy%3D'230'%20r%3D'130'%20fill%3D'none'%20stroke%3D'white'%20stroke-width%3D'28'%2F%3E%3Crect%20x%3D'228'%20y%3D'80'%20width%3D'56'%20height%3D'80'%20rx%3D'28'%20fill%3D'white'%2F%3E%3Crect%20x%3D'140'%20y%3D'360'%20width%3D'232'%20height%3D'40'%20rx%3D'20'%20fill%3D'white'%2F%3E%3Crect%20x%3D'176'%20y%3D'400'%20width%3D'160'%20height%3D'36'%20rx%3D'18'%20fill%3D'white'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D"/>
+  <!-- Apple touch icon — inline SVG as data URI -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%23e8927c'/><circle cx='256' cy='220' r='120' fill='none' stroke='white' stroke-width='30'/><rect x='228' y='76' width='56' height='80' rx='28' fill='white'/><rect x='136' y='355' width='240' height='42' rx='21' fill='white'/><rect x='172' y='395' width='168' height='38' rx='19' fill='white'/></svg>"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
@@ -392,11 +394,22 @@ function onImageSelected(e){
   const file=e.target.files[0]; if(!file) return;
   const reader=new FileReader();
   reader.onload=ev=>{
-    const dataUrl=ev.target.result;
-    currentImageB64=dataUrl.split(',')[1];
-    document.getElementById('imgPreview').src=dataUrl;
-    document.getElementById('uploadZone').style.display='none';
-    document.getElementById('previewSection').style.display='block';
+    // compress image before storing — large images fail Gemini API
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=1024;
+      let w=img.width, h=img.height;
+      if(w>MAX||h>MAX){ if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+      const canvas=document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      const compressed=canvas.toDataURL('image/jpeg',0.85);
+      currentImageB64=compressed.split(',')[1];
+      document.getElementById('imgPreview').src=compressed;
+      document.getElementById('uploadZone').style.display='none';
+      document.getElementById('previewSection').style.display='block';
+    };
+    img.src=ev.target.result;
   };
   reader.readAsDataURL(file);
 }
